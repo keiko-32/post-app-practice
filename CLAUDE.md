@@ -6,9 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Tutorial 13〜15 の教材として使う小さな Laravel 10 投稿アプリ（post-app）です。リポジトリには 2 種類の中身があります。
 
-- **アプリのコード**（`app/`・`routes/`・`resources/views/`・`database/` など）: 投稿の一覧・編集・削除と、Fortify による登録・ログイン
-- **設計書**（Markdown と draw.io 図）: Tutorial 13 の演習成果物
+- **アプリのコード**（`app/`・`routes/`・`resources/views/`・`database/` など）: 投稿の一覧・詳細・編集・削除、投稿へのリプライ（返信）と、Fortify による登録・ログイン
+- **設計書**（Markdown と draw.io 図）: Tutorial 13 の演習成果物と、機能追加の設計書
   - `docs/<章番号>/` — 学習者が自分で作った設計書（例: `docs/13-8/`）。ここに追加・編集する
+  - `docs/reply.md` — リプライ機能（Issue #1）の設計書
   - `answers/<章番号>/` — 教材の解答例。アプリとは無関係で、編集しない。Tutorial 14 以降の実装作業でも読む必要はない
   - ファイル名の先頭が題材を表す: `post-`＝この投稿アプリ、`cafe-`＝カフェのモバイルオーダー、`expense-`＝経費精算アプリ（13-8）、`register-`＝会員登録のテスト設計
   - `.drawio` を編集したら、対応する `.png` も書き出して揃える慣例
@@ -41,7 +42,23 @@ Tutorial 13〜15 の教材として使う小さな Laravel 10 投稿アプリ（
 ## アーキテクチャ
 
 - **認証は Laravel Fortify**（`config/fortify.php`）。有効な機能は registration と resetPasswords のみ。ログイン・登録画面は `FortifyServiceProvider` で `resources/views/auth/*.blade.php` に割り当て、ユーザー作成ロジックは `app/Actions/Fortify/CreateNewUser.php`。ログイン後のリダイレクト先は `/posts`（`fortify.home` と `RouteServiceProvider::HOME`）。
-- **投稿機能**は `routes/web.php` の `auth` ミドルウェアグループ内に index / edit / update / destroy のみ（作成・詳細のルートは無い）。すべて `PostController` が担当し、バリデーションはコントローラ内の `$request->validate()` で行う（FormRequest は未使用）。
-- **認可は `PostPolicy`**（投稿者本人のみ update / delete 可）。`AuthServiceProvider::$policies` は空で、Laravel のポリシー自動検出で `Post` に紐づいている。コントローラでは `$this->authorize()`、ビューでは `@can` を使い、他人の投稿の編集 URL を直接開くと 403 になる。
-- **データモデル**: `User` 1—多 `Post` 多—1 `Category`。`posts.user_id` はユーザー削除で cascade、`category_id` は制約のみ。
-- **シードデータ**（`DatabaseSeeder`）: カテゴリ 3 件と、`usera@example.com` / `userb@example.com`（パスワード `password`）が各 2 件の投稿を持つ。権限まわりの動作確認はこの 2 アカウントで行う。
+- **ルート**: 投稿とリプライのルートは、すべて `routes/web.php` の `auth` ミドルウェアグループ内にある。投稿の作成ルートは無い。バリデーションはコントローラ内の `$request->validate()` で行う（FormRequest は未使用）。`locale` は `en` で日本語の言語ファイルが無いため、日本語のエラーメッセージは `validate()` の第2引数で指定する。
+
+  | メソッド | URL | ルート名 | 担当 |
+  |:--|:--|:--|:--|
+  | GET | `/posts` | `posts.index` | `PostController@index` |
+  | GET | `/posts/{post}` | `posts.show` | `PostController@show` |
+  | GET | `/posts/{post}/edit` | `posts.edit` | `PostController@edit` |
+  | PUT | `/posts/{post}` | `posts.update` | `PostController@update` |
+  | DELETE | `/posts/{post}` | `posts.destroy` | `PostController@destroy` |
+  | POST | `/posts/{post}/replies` | `replies.store` | `ReplyController@store` |
+  | DELETE | `/replies/{reply}` | `replies.destroy` | `ReplyController@destroy` |
+
+- **投稿機能**は `PostController` が担当する。一覧（タイムライン）は新しい順で、各投稿に詳細画面への「返信」リンクとリプライの件数（`withCount('replies')`、0 件のときは数字なし）を表示する。編集・削除は一覧から行う。本文の上限は `Post::CONTENT_MAX_LENGTH`（140 字）。
+- **リプライ機能**: 投稿の詳細画面（`resources/views/posts/show.blade.php`）で、投稿とリプライの一覧（古い順）を表示し、リプライを送る・自分のリプライを削除する。自分の投稿にもリプライできる。リプライの編集、リプライへのリプライ、通知は無い。
+  - `Reply` モデル（`app/Models/Reply.php`）: リプライ 1 件。`post()`・`user()` を持ち、本文の上限は `Reply::CONTENT_MAX_LENGTH`（140 字）。投稿側は `Post::replies()` で取得する。
+  - `ReplyController`: 保存（`store`）と削除（`destroy`）を担当し、終わると投稿の詳細画面に戻る。本文は必須で、改行を 1 字として数えるために CRLF を LF にそろえてから検証する。`user_id` はログイン中のユーザー、投稿は URL の `{post}` から決める。詳細画面の表示は `PostController@show`。
+  - `ReplyPolicy`: リプライを書いた本人だけが `delete` できる。投稿者でも他人のリプライは削除できない。
+- **認可は `PostPolicy` と `ReplyPolicy`**（`PostPolicy` は投稿者本人のみ update / delete 可、`ReplyPolicy` はリプライを書いた本人のみ delete 可）。`AuthServiceProvider::$policies` は空で、Laravel のポリシー自動検出で `Post`・`Reply` に紐づいている。コントローラでは `$this->authorize()`、ビューでは `@can` を使い、他人の投稿の編集 URL を直接開くと 403 になる。投稿の詳細画面とリプライの送信は、ログインしていれば誰でもできる。
+- **データモデル**: `User` 1—多 `Post` 多—1 `Category`、`Post` 1—多 `Reply` 多—1 `User`。`posts.user_id` はユーザー削除で cascade、`posts.category_id` は制約のみ。`replies.post_id` と `replies.user_id` は、投稿・ユーザーの削除で cascade。
+- **シードデータ**（`DatabaseSeeder`）: カテゴリ 3 件、ユーザー 7 人、投稿 25 件（リプライは無い）。`usera@example.com` / `userb@example.com`（パスワード `password`）はそれぞれ 4 件の投稿を持つ。権限まわりの動作確認はこの 2 アカウントで行う。

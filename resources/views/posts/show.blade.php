@@ -24,6 +24,7 @@
         .topic { margin-left: auto; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.7rem; font-weight: 700; background: #F0F1F3; color: #57606A; }
         .post-title { font-weight: 700; font-size: 0.96rem; margin: 0.28rem 0 0.06rem; }
         .post-text { font-size: 0.94rem; line-height: 1.7; overflow-wrap: anywhere; }
+        .reply-text { white-space: pre-wrap; }
         form.reply-form { padding: 1rem; border-bottom: 1px solid #EFF1F4; }
         label { display: block; color: #5B6570; margin-bottom: 0.4rem; font-size: 0.8rem; font-weight: 700; }
         textarea { width: 100%; min-height: 90px; resize: vertical; padding: 0.72rem 0.85rem; border: 1px solid #D3D9DE; border-radius: 10px; font-size: 0.95rem; line-height: 1.7; font-family: inherit; background: #fff; color: #0F1419; }
@@ -76,7 +77,7 @@
                         <span class="name">{{ $reply->user->name }}</span>
                         <span class="time">{{ $reply->created_at->format('n月j日 H:i') }}</span>
                     </div>
-                    <p class="post-text">{{ $reply->content }}</p>
+                    <p class="post-text reply-text">{{ $reply->content }}</p>
                     @can('delete', $reply)
                         <form action="{{ route('replies.destroy', $reply) }}" method="POST">
                             @csrf
