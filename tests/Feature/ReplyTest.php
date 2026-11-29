@@ -11,7 +11,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * docs/reply.md のテスト観点（T-01〜T-16）に対応する
+ * docs/reply.md のテスト観点（T-01〜T-17）に対応する
  */
 class ReplyTest extends TestCase
 {
@@ -41,7 +41,7 @@ class ReplyTest extends TestCase
             ->assertDontSee(route('posts.edit', $post));
     }
 
-    public function test_t01_リプライがないときは案内が表示される(): void
+    public function test_t17_リプライがないときは案内が表示される(): void
     {
         $post = $this->createPost();
 
