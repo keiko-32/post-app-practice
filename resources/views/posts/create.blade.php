@@ -43,12 +43,13 @@
 
         <main>
             {{-- 空のときもサーバー側の日本語メッセージを出すため、required は付けない --}}
+            {{-- 配列を送られると old() も配列になるので、文字列のときだけ出力する --}}
             <form class="editor" action="{{ route('posts.store') }}" method="POST">
                 @csrf
 
                 <div class="form-group">
                     <label for="title">タイトル</label>
-                    <input type="text" id="title" name="title" value="{{ old('title') }}">
+                    <input type="text" id="title" name="title" value="{{ is_string(old('title')) ? old('title') : '' }}">
                     @error('title')
                         <p class="error">{{ $message }}</p>
                     @enderror
@@ -69,7 +70,7 @@
 
                 <div class="form-group">
                     <label for="content">本文</label>
-                    <textarea id="content" name="content" aria-describedby="content-counter">{{ old('content') }}</textarea>
+                    <textarea id="content" name="content" aria-describedby="content-counter">{{ is_string(old('content')) ? old('content') : '' }}</textarea>
                     <p class="counter" id="content-counter" data-max="{{ \App\Models\Post::CONTENT_MAX_LENGTH }}" aria-live="polite"></p>
                     @error('content')
                         <p class="error">{{ $message }}</p>

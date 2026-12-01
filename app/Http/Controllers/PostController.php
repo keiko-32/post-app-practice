@@ -37,11 +37,13 @@ class PostController extends Controller
             'category_id' => 'bail|required|integer|exists:categories,id',
         ], [
             'title.required' => 'タイトルを入力してください',
+            'title.string' => 'タイトルは文字列で入力してください',
             'title.max' => 'タイトルを255文字以内で入力してください',
             'category_id.required' => 'トピックを選択してください',
             'category_id.integer' => '選択されたトピックは存在しません',
             'category_id.exists' => '選択されたトピックは存在しません',
             'content.required' => '本文を入力してください',
+            'content.string' => '本文は文字列で入力してください',
             'content.max' => '本文を'.Post::CONTENT_MAX_LENGTH.'文字以内で入力してください',
         ]);
 

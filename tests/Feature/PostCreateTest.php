@@ -204,6 +204,29 @@ class PostCreateTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider arrayTextInputs
+     */
+    public function test_タイトルや本文が配列だとエラーになり保存されない(string $field, array $value, string $message): void
+    {
+        $this->followingRedirects();
+        $this->sendPost(User::factory()->create(), [$field => $value])
+            ->assertOk()
+            ->assertSee('<p class="error">'.$message.'</p>', false);
+
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public static function arrayTextInputs(): array
+    {
+        return [
+            'タイトルが配列' => ['title', ['a'], 'タイトルは文字列で入力してください'],
+            'タイトルが入れ子の配列' => ['title', [['a']], 'タイトルは文字列で入力してください'],
+            '本文が配列' => ['content', ['a'], '本文は文字列で入力してください'],
+            '本文が入れ子の配列' => ['content', [['a']], '本文は文字列で入力してください'],
+        ];
+    }
+
     public function test_送られた投稿者idは使われない(): void
     {
         $user = User::factory()->create();
