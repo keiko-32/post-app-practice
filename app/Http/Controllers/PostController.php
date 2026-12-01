@@ -33,11 +33,13 @@ class PostController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string|max:'.Post::CONTENT_MAX_LENGTH,
-            'category_id' => 'required|exists:categories,id',
+            // 配列や「1abc」は exists を通ったり例外になったりするので、integer で先に打ち切る
+            'category_id' => 'bail|required|integer|exists:categories,id',
         ], [
             'title.required' => 'タイトルを入力してください',
             'title.max' => 'タイトルを255文字以内で入力してください',
             'category_id.required' => 'トピックを選択してください',
+            'category_id.integer' => '選択されたトピックは存在しません',
             'category_id.exists' => '選択されたトピックは存在しません',
             'content.required' => '本文を入力してください',
             'content.max' => '本文を'.Post::CONTENT_MAX_LENGTH.'文字以内で入力してください',

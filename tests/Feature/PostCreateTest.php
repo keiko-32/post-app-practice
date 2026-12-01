@@ -180,6 +180,30 @@ class PostCreateTest extends TestCase
         $this->assertDatabaseCount('posts', 0);
     }
 
+    /**
+     * @dataProvider malformedCategoryIds
+     */
+    public function test_不正な形のトピックはエラーになり保存されない(\Closure $value): void
+    {
+        $this->followingRedirects();
+        $this->sendPost(User::factory()->create(), ['category_id' => $value($this->category()->id)])
+            ->assertOk()
+            ->assertSee('<p class="error">選択されたトピックは存在しません</p>', false);
+
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public static function malformedCategoryIds(): array
+    {
+        // どれも実在するトピックの ID を含めて送る
+        return [
+            '配列' => [fn (int $id) => [$id]],
+            '入れ子の配列' => [fn (int $id) => [[$id]]],
+            'IDの後ろに文字' => [fn (int $id) => $id.'abc'],
+            '小数' => [fn (int $id) => $id.'.5'],
+        ];
+    }
+
     public function test_送られた投稿者idは使われない(): void
     {
         $user = User::factory()->create();
