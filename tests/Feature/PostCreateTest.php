@@ -21,7 +21,7 @@ class PostCreateTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('posts.index'))
             ->assertOk()
-            ->assertSee('<a href="'.route('posts.create').'" class="new-post">ポストする</a>', false)
+            ->assertSee('<a href="'.route('posts.create').'" class="new-post">投稿する</a>', false)
             ->assertSee('まだポストがありません。');
     }
 

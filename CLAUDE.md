@@ -57,7 +57,7 @@ Tutorial 13〜15 の教材として使う小さな Laravel 10 投稿アプリ（
   | DELETE | `/replies/{reply}` | `replies.destroy` | `ReplyController@destroy` |
 
 - **投稿機能**は `PostController` が担当する。一覧（タイムライン）は新しい順（同じ秒のものは `id` の降順）で、各投稿に詳細画面への「返信」リンクとリプライの件数（`withCount('replies')`、0 件のときは数字なし）を表示する。編集・削除は一覧から行う。本文の上限は `Post::CONTENT_MAX_LENGTH`（140 字）。
-  - 作成: 一覧のヘッダーの「ポストする」から作成画面（`resources/views/posts/create.blade.php`）を開き、保存すると一覧に戻る。タイトル・トピック・本文はすべて必須で、`user_id` はログイン中のユーザーから決める。日本語のエラーを出すため、入力欄に `required` 属性を付けない。作成画面と編集画面は CSS と残り字数のスクリプトが重複しているので、片方を直すときはもう片方も確認する。
+  - 作成: 一覧のヘッダーの「投稿する」から作成画面（`resources/views/posts/create.blade.php`）を開き、保存すると一覧に戻る。タイトル・トピック・本文はすべて必須で、`user_id` はログイン中のユーザーから決める。日本語のエラーを出すため、入力欄に `required` 属性を付けない。作成画面と編集画面は CSS と残り字数のスクリプトが重複しているので、片方を直すときはもう片方も確認する。
 - **リプライ機能**: 投稿の詳細画面（`resources/views/posts/show.blade.php`）で、投稿とリプライの一覧（古い順）を表示し、リプライを送る・自分のリプライを削除する。自分の投稿にもリプライできる。リプライの編集、リプライへのリプライ、通知は無い。
   - `Reply` モデル（`app/Models/Reply.php`）: リプライ 1 件。`post()`・`user()` を持ち、本文の上限は `Reply::CONTENT_MAX_LENGTH`（140 字）。投稿側は `Post::replies()` で取得する。
   - `ReplyController`: 保存（`store`）と削除（`destroy`）を担当し、終わると投稿の詳細画面に戻る。本文は必須で、改行を 1 字として数えるために CRLF を LF にそろえてから検証する。`user_id` はログイン中のユーザー、投稿は URL の `{post}` から決める。詳細画面の表示は `PostController@show`。

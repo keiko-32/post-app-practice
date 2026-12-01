@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="actions">
-                    <button type="submit" class="btn btn-primary">ポストする</button>
+                    <button type="submit" class="btn btn-primary">投稿する</button>
                     <a href="{{ route('posts.index') }}" class="btn btn-secondary">キャンセル</a>
                 </div>
             </form>

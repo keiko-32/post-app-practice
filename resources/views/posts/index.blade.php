@@ -57,7 +57,7 @@
             </div>
             <div class="title-row">
                 <div class="page-title">ホーム</div>
-                <a href="{{ route('posts.create') }}" class="new-post">ポストする</a>
+                <a href="{{ route('posts.create') }}" class="new-post">投稿する</a>
             </div>
         </header>
 
