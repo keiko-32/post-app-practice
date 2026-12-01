@@ -16,6 +16,59 @@ class PostCreateTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_作成画面は未選択の状態で全トピックを選べる(): void
+    {
+        $notice = Category::create(['name' => 'お知らせ']);
+        $etc = $this->category();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('posts.create'))
+            ->assertOk()
+            ->assertSee('action="'.route('posts.store').'" method="POST"', false)
+            ->assertSeeInOrder([
+                '<option value="">選択してください</option>',
+                '<option value="'.$notice->id.'" >お知らせ</option>',
+                '<option value="'.$etc->id.'" >雑記</option>',
+            ], false)
+            ->assertSee('data-max="140"', false)
+            ->assertSee('href="'.route('posts.index').'" class="btn btn-secondary">キャンセル</a>', false);
+    }
+
+    public function test_エラー後の作成画面にメッセージと入力内容が残る(): void
+    {
+        $category = $this->category();
+        $content = str_repeat('あ', 141);
+
+        $this->followingRedirects();
+        $this->sendPost(User::factory()->create(), [
+            'title' => '残るタイトル',
+            'category_id' => $category->id,
+            'content' => $content,
+        ])
+            ->assertOk()
+            ->assertSee('<p class="error">本文を140文字以内で入力してください</p>', false)
+            ->assertSee('value="残るタイトル"', false)
+            ->assertSee('<option value="'.$category->id.'" selected>雑記</option>', false)
+            ->assertSee('>'.$content.'</textarea>', false);
+    }
+
+    public function test_すべて未入力だと各項目のエラーが作成画面に表示される(): void
+    {
+        $this->followingRedirects();
+        $this->sendPost(User::factory()->create(), ['title' => '', 'category_id' => '', 'content' => ''])
+            ->assertOk()
+            ->assertSeeInOrder([
+                'タイトルを入力してください',
+                'トピックを選択してください',
+                '本文を入力してください',
+            ]);
+    }
+
+    public function test_未ログインで作成画面を開くとログイン画面に移動する(): void
+    {
+        $this->get(route('posts.create'))->assertRedirect(route('login'));
+    }
+
     public function test_送信すると保存されてタイムラインに投稿者名つきで表示される(): void
     {
         $user = User::factory()->create();
@@ -51,7 +104,7 @@ class PostCreateTest extends TestCase
     public function test_未入力はエラーになり保存されない(string $field, string $value, string $message): void
     {
         $this->sendPost(User::factory()->create(), [$field => $value])
-            ->assertRedirect('/posts/create')
+            ->assertRedirect(route('posts.create'))
             ->assertSessionHasErrors([$field => $message]);
 
         $this->assertDatabaseCount('posts', 0);
@@ -85,7 +138,7 @@ class PostCreateTest extends TestCase
     public function test_字数を超えるとエラーになり保存されない(string $field, int $length, string $message): void
     {
         $this->sendPost(User::factory()->create(), [$field => str_repeat('あ', $length)])
-            ->assertRedirect('/posts/create')
+            ->assertRedirect(route('posts.create'))
             ->assertSessionHasErrors([$field => $message]);
 
         $this->assertDatabaseCount('posts', 0);
@@ -174,7 +227,7 @@ class PostCreateTest extends TestCase
     private function sendPost(User $user, array $input = []): TestResponse
     {
         return $this->actingAs($user)
-            ->from('/posts/create')
+            ->from(route('posts.create'))
             ->post(route('posts.store'), $input + [
                 'title' => 'タイトル',
                 'category_id' => $this->category()->id,

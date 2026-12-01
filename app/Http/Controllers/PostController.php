@@ -16,6 +16,13 @@ class PostController extends Controller
         return view('posts.index', compact('posts'));
     }
 
+    public function create()
+    {
+        $categories = Category::orderBy('id')->get();
+
+        return view('posts.create', compact('categories'));
+    }
+
     public function store(Request $request)
     {
         // 編集と同じく、改行を1字として数えるために LF にそろえる
