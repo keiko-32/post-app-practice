@@ -16,6 +16,15 @@ class PostCreateTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_タイムラインに作成画面へのリンクがある(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('posts.index'))
+            ->assertOk()
+            ->assertSee('<a href="'.route('posts.create').'" class="new-post">ポストする</a>', false)
+            ->assertSee('まだポストがありません。');
+    }
+
     public function test_作成画面は未選択の状態で全トピックを選べる(): void
     {
         $notice = Category::create(['name' => 'お知らせ']);
