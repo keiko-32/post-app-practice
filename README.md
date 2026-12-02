@@ -134,4 +134,4 @@ cp .env.example .env
 - 設計書: `docs/reply.md`。受け入れ条件（AC-01〜AC-11）、テーブル、画面、入力チェックとメッセージ、テスト観点（T-01〜T-17）が入っている。実装した時点の記録で、そのあとは更新していない
 - 元の Issue: [#1 ポストにリプライ（返信）できるようにする](https://github.com/keiko-32/post-app-practice/issues/1)
 - テスト: `tests/Feature/ReplyTest.php`。設計書のテスト観点（T-xx）と対応している
-- 今の仕様は、設計書ではなく `CLAUDE.md` とコードで確認する（設計書は更新していないため）
+- 今の仕様は、コードとテストで確認する
