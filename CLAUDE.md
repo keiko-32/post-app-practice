@@ -28,12 +28,6 @@ Tutorial 13〜15 の教材として使う小さな Laravel 10 投稿アプリ（
 - 今ある動き（一覧・編集・削除）を壊さない。
 - 入力チェックのエラーメッセージは日本語にする。
 
-## テストと報告
-
-- アプリのコードを変更するときは、テストを書き、`./vendor/bin/sail artisan test` で実行する。
-- テストが失敗した場合は、修正して再実行する。
-- 最後にテストの結果を報告する。
-
 ## コマンド
 
 すべて Laravel Sail（Docker）経由で実行します。DB は MySQL（ホスト名 `mysql`）なので、ホストの `php artisan` では DB に繋がりません。
@@ -46,7 +40,6 @@ Tutorial 13〜15 の教材として使う小さな Laravel 10 投稿アプリ（
 ./vendor/bin/sail down                          # 停止
 ```
 
-- テストは `phpunit.xml` により MySQL の `testing` データベースを使う（Sail の初期化スクリプトが作成する）。
 - 初回起動直後の `migrate` で「Connection refused」が出たら MySQL の起動待ちなので、少し待って再実行。
 - ビューは Vite のアセットを読み込んでいないため、画面確認に `npm run dev` は不要。
 
