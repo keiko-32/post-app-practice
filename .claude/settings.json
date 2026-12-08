@@ -13,5 +13,19 @@
       "Read(./.env)",
       "Read(./.env.local)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ./vendor/bin/sail ] || exit 0; out=$(./vendor/bin/sail artisan test 2>&1) || { echo \"テストが失敗しました。直してから作業を続けてください。\" >&2; echo \"$out\" | tail -n 80 >&2; exit 2; }",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
   }
 }
