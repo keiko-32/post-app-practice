@@ -11,7 +11,13 @@ class PostController extends Controller
     public function index()
     {
         // 新しい順。同じ秒に作られたものは後から登録した方を先にする
-        $posts = Post::with(['user', 'category'])->withCount('replies')->latest()->orderByDesc('id')->get();
+        $posts = Post::with(['user', 'category'])
+            ->withCount(['replies', 'likes'])
+            // ログイン中のユーザーがいいねしているか
+            ->withExists(['likes as liked' => fn ($query) => $query->where('user_id', auth()->id())])
+            ->latest()
+            ->orderByDesc('id')
+            ->get();
 
         return view('posts.index', compact('posts'));
     }

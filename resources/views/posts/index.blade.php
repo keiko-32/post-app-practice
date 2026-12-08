@@ -23,7 +23,7 @@
         .new-post { margin-right: 1rem; padding: 0.38rem 1rem; border-radius: 999px; background: #0F1419; color: #fff; font-size: 0.8rem; font-weight: 700; }
         .new-post:hover { background: #272C30; }
         .new-post:focus-visible { outline: 2px solid #E8792B; outline-offset: 2px; }
-        .post { display: flex; gap: 0.75rem; padding: 0.9rem 1rem; border-bottom: 1px solid #EFF1F4; }
+        .post { display: flex; gap: 0.75rem; padding: 0.9rem 1rem; border-bottom: 1px solid #EFF1F4; scroll-margin-top: 7rem; }
         .post:hover { background: #F7F8F9; }
         .avatar { width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
         .post-body { flex: 1; min-width: 0; }
@@ -40,6 +40,8 @@
         .post-actions a:hover { color: #0F1419; text-decoration: underline; text-underline-offset: 3px; }
         .post-actions button:hover { color: #D6402C; text-decoration: underline; text-underline-offset: 3px; }
         .post-actions a:focus-visible, .post-actions button:focus-visible { outline: 2px solid #E8792B; outline-offset: 2px; border-radius: 4px; }
+        .post-actions button.like:hover { color: #0F1419; text-decoration: none; }
+        .post-actions button.like.liked { color: #E0245E; }
         .empty { color: #5B6570; text-align: center; padding: 3.5rem 1rem; }
     </style>
 </head>
@@ -99,7 +101,7 @@
                         [$g1, $g2] = $grad[crc32($post->user->name) % count($grad)];
                         [$tBg, $tFg] = $topicTone[$post->category->name] ?? ['#F0F1F3', '#57606A'];
                     @endphp
-                    <article class="post">
+                    <article class="post" id="post-{{ $post->id }}">
                         <div class="avatar" style="background: linear-gradient(135deg, {{ $g1 }}, {{ $g2 }});">{{ mb_substr($post->user->name, 0, 1) }}</div>
                         <div class="post-body">
                             <div class="post-head">
@@ -114,6 +116,13 @@
                             <p class="post-text">{{ $post->content }}</p>
                             <div class="post-actions">
                                 <a href="{{ route('posts.show', $post) }}">返信{{ $post->replies_count > 0 ? ' '.$post->replies_count : '' }}</a>
+                                <form action="{{ route($post->liked ? 'likes.destroy' : 'likes.store', $post) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    @if ($post->liked)
+                                        @method('DELETE')
+                                    @endif
+                                    <button type="submit" class="like{{ $post->liked ? ' liked' : '' }}" aria-label="いいね" aria-pressed="{{ $post->liked ? 'true' : 'false' }}">{{ $post->liked ? '♥' : '♡' }} {{ $post->likes_count }}</button>
+                                </form>
                                 @can('update', $post)
                                     <a href="{{ route('posts.edit', $post) }}">編集</a>
                                 @endcan
